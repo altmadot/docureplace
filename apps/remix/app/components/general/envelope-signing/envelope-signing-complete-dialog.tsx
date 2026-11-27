@@ -9,8 +9,9 @@ import type { TRecipientAccessAuth } from '@documenso/lib/types/document-auth';
 import { isTspEnvelope } from '@documenso/lib/types/signature-level';
 import { mapSecondaryIdToDocumentId } from '@documenso/lib/utils/envelope';
 import { trpc } from '@documenso/trpc/react';
+import { Button } from '@documenso/ui/primitives/button';
 import { useToast } from '@documenso/ui/primitives/use-toast';
-import { useLingui } from '@lingui/react/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { FieldType } from '@prisma/client';
 import { useMemo, useState } from 'react';
 import { useNavigate, useRevalidator, useSearchParams } from 'react-router';
@@ -20,6 +21,7 @@ import { scrollToSigningField } from '~/utils/scroll-to-signing-field';
 
 import { DocumentSigningCompleteDialog } from '../document-signing/document-signing-complete-dialog';
 import { useRequiredEnvelopeSigningContext } from '../document-signing/envelope-signing-provider';
+import { useEsignConsentGate } from '../document-signing/use-esign-consent-gate';
 import { EnvelopeSigningCscStatus } from './envelope-signing-csc-status';
 
 type PendingCscSigning = Extract<EmbedPopupAuthCscOptions, { scope: 'credential' }>;
@@ -50,6 +52,8 @@ export const EnvelopeSignerCompleteDialog = () => {
   const { onDocumentCompleted, onDocumentError } = useEmbedSigningContext() || {};
 
   const isFramed = useIsFramed();
+
+  const { needsConsent, openAdoptDialog } = useEsignConsentGate();
 
   const { mutateAsync: completeDocument, isPending } = trpc.recipient.completeDocumentWithToken.useMutation();
 
@@ -353,6 +357,14 @@ export const EnvelopeSignerCompleteDialog = () => {
   }, [email, fullName, isDirectTemplate, recipient.email, recipient.name, recipient.fields]);
 
   const isSubmitting = isPending || isSigningWithCsc || isCscPopupBusy || isRedirecting;
+
+  if (needsConsent) {
+    return (
+      <Button type="button" size="sm" data-testid="start-signing-button" onClick={openAdoptDialog}>
+        <Trans>Start</Trans>
+      </Button>
+    );
+  }
 
   return (
     <DocumentSigningCompleteDialog

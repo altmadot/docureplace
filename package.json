@@ -36,6 +36,7 @@
     "reset:hard": "npm run clean && npm i && npm run prisma:generate",
     "precommit": "npm install && git add package.json package-lock.json",
     "inngest:dev": "inngest dev -u http://localhost:3000/api/jobs",
+    "simulator:seed": "npm run with:env -- tsx apps/remix/scripts/seed-simulator.ts",
     "make:version": "npm version --workspace @documenso/remix --include-workspace-root --no-git-tag-version -m \"v%s\"",
     "translate": "npm run translate:extract && npm run translate:compile",
     "translate:extract": "lingui extract --clean",

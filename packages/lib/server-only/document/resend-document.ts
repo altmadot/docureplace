@@ -33,6 +33,7 @@ import { getEmailContext } from '../email/get-email-context';
 import { getEnvelopeWhereInput } from '../envelope/get-envelope-by-id';
 import { assertOrganisationRatesAndLimits } from '../rate-limit/assert-organisation-rates-and-limits';
 import { updateRecipientNextReminder } from '../recipient/update-recipient-next-reminder';
+import { recordEmailDelivery } from '../tracking/record-email-delivery';
 import { assertUserNotDisabled } from '../user/assert-user-not-disabled';
 import { triggerWebhook } from '../webhooks/trigger/trigger-webhook';
 
@@ -318,7 +319,7 @@ export const resendDocument = async ({ id, userId, recipients, teamId, requestMe
 
       // Send email outside any transaction to avoid holding a connection
       // open during network I/O.
-      await emailTransport.sendMail({
+      const sendResult = await emailTransport.sendMail({
         to: {
           address: email,
           name,
@@ -335,6 +336,13 @@ export const resendDocument = async ({ id, userId, recipients, teamId, requestMe
           envelopeId: envelope.id,
           teamId: envelope.teamId,
         }),
+      });
+
+      await recordEmailDelivery({
+        sendResult,
+        envelopeId: envelope.id,
+        recipientId: recipient.id,
+        emailType: 'REMINDER',
       });
 
       // Mark the recipient as sent if they were not already sent.

@@ -675,6 +675,72 @@ export const formatDocumentAuditLogAction = (i18n: I18n, auditLog: TDocumentAudi
         user: msg`${user} sent an email to ${data.recipientEmail}`,
       };
     })
+    .with({ type: DOCUMENT_AUDIT_LOG_TYPE.EMAIL_DELIVERED }, ({ data }) => ({
+      anonymous: msg({
+        message: `Email delivered`,
+        context: `Audit log format`,
+      }),
+      you: msg`Email delivered to ${data.recipientEmail}`,
+      user: msg`Email delivered to ${data.recipientEmail}`,
+    }))
+    .with({ type: DOCUMENT_AUDIT_LOG_TYPE.EMAIL_OPENED }, ({ data }) => {
+      if (data.likelyAutomated) {
+        return {
+          anonymous: msg({
+            message: `Email opened (possibly automatic)`,
+            context: `Audit log format`,
+          }),
+          you: msg`Email to ${data.recipientEmail} was loaded, possibly by their mail app and not by them`,
+          user: msg`Email to ${data.recipientEmail} was loaded, possibly by their mail app and not by them`,
+        };
+      }
+
+      return {
+        anonymous: msg({
+          message: `Email opened`,
+          context: `Audit log format`,
+        }),
+        you: msg`${data.recipientName || data.recipientEmail} opened the email`,
+        user: msg`${data.recipientName || data.recipientEmail} opened the email`,
+      };
+    })
+    .with({ type: DOCUMENT_AUDIT_LOG_TYPE.EMAIL_LINK_CLICKED }, ({ data }) => {
+      if (data.likelyAutomated) {
+        return {
+          anonymous: msg({
+            message: `Email link followed (possibly a security scanner)`,
+            context: `Audit log format`,
+          }),
+          you: msg`A link in the email to ${data.recipientEmail} was followed, possibly by a security scanner`,
+          user: msg`A link in the email to ${data.recipientEmail} was followed, possibly by a security scanner`,
+        };
+      }
+
+      return {
+        anonymous: msg({
+          message: `Email link clicked`,
+          context: `Audit log format`,
+        }),
+        you: msg`${data.recipientName || data.recipientEmail} clicked the button in the email`,
+        user: msg`${data.recipientName || data.recipientEmail} clicked the button in the email`,
+      };
+    })
+    .with({ type: DOCUMENT_AUDIT_LOG_TYPE.EMAIL_BOUNCED }, ({ data }) => ({
+      anonymous: msg({
+        message: `Email bounced`,
+        context: `Audit log format`,
+      }),
+      you: msg`Email to ${data.recipientEmail} bounced`,
+      user: msg`Email to ${data.recipientEmail} bounced`,
+    }))
+    .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_ESIGN_CONSENT }, () => ({
+      anonymous: msg({
+        message: `Recipient agreed to sign electronically`,
+        context: `Audit log format`,
+      }),
+      you: msg`You agreed to use electronic records and signatures`,
+      user: msg`${user} agreed to use electronic records and signatures`,
+    }))
     .with({ type: DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_COMPLETED }, () => ({
       anonymous: msg({ message: `Document completed`, context: `Audit log format` }),
       you: msg({ message: `Document completed`, context: `Audit log format` }),

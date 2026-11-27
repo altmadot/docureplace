@@ -39,9 +39,11 @@ import { DocumentSigningAttachmentsPopover } from '../document-signing/document-
 import { EnvelopeRendererFileSelector } from '../envelope-editor/envelope-file-selector';
 import EnvelopeSignerForm from '../envelope-signing/envelope-signer-form';
 import { EnvelopeSignerHeader } from '../envelope-signing/envelope-signer-header';
+import { DocumentSigningAdoptDialog } from './document-signing-adopt-dialog';
 import { DocumentSigningMobileWidget } from './document-signing-mobile-widget';
 import { DocumentSigningRejectDialog } from './document-signing-reject-dialog';
 import { useRequiredEnvelopeSigningContext } from './envelope-signing-provider';
+import { usePageViewTracking } from './use-page-view-tracking';
 
 export const DocumentSigningPageViewV2 = () => {
   const { envelopeItems, currentEnvelopeItem } = useCurrentEnvelopeRender();
@@ -69,6 +71,13 @@ export const DocumentSigningPageViewV2 = () => {
   const { t } = useLingui();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
+  usePageViewTracking({
+    token: recipient.token,
+    envelopeItemId: currentEnvelopeItem?.id,
+    scrollParentRef: scrollableContainerRef,
+    isEnabled: envelope.type === EnvelopeType.DOCUMENT && !isDirectTemplate,
+  });
+
   /**
    * The fields still to be filled in for the current recipient or selected assistant
    * recipient. Includes both optional and required fields.
@@ -88,6 +97,8 @@ export const DocumentSigningPageViewV2 = () => {
       <SignFieldInitialsDialog.Root />
       <SignFieldDropdownDialog.Root />
       <SignFieldSignatureDialog.Root />
+
+      <DocumentSigningAdoptDialog />
 
       <EnvelopeSignerHeader />
 

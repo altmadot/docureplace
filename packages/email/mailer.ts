@@ -4,6 +4,7 @@ import type { Transporter } from 'nodemailer';
 import { createTransport } from 'nodemailer';
 
 import { MailChannelsTransport } from './transports/mailchannels';
+import { SimulatorTransport } from './transports/simulator';
 
 /**
  * Creates a Nodemailer transport object for sending emails.
@@ -15,6 +16,7 @@ import { MailChannelsTransport } from './transports/mailchannels';
  * @returns {Transporter} A configured Nodemailer transporter instance.
  *
  * Supported Transports:
+ * - **simulator**: Sends nothing and stores every email in the database for the in-app simulator.
  * - **mailchannels**: Uses MailChannelsTransport, requiring:
  *   - `NEXT_PRIVATE_MAILCHANNELS_API_KEY`: API key for MailChannels
  *   - `NEXT_PRIVATE_MAILCHANNELS_ENDPOINT`: Endpoint for MailChannels (optional)
@@ -52,6 +54,10 @@ import { MailChannelsTransport } from './transports/mailchannels';
  */
 const getTransport = (): Transporter => {
   const transport = env('NEXT_PRIVATE_SMTP_TRANSPORT') ?? 'smtp-auth';
+
+  if (transport === 'simulator') {
+    return createTransport(SimulatorTransport.makeTransport());
+  }
 
   if (transport === 'mailchannels') {
     return createTransport(

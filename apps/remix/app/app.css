@@ -27,6 +27,39 @@
   font-display: swap;
 }
 
+/* Script faces offered as signature styles when a recipient adopts a signature. */
+@font-face {
+  font-family: "Dancing Script";
+  src: url("/fonts/signature-dancing-script.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Great Vibes";
+  src: url("/fonts/signature-great-vibes.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Sacramento";
+  src: url("/fonts/signature-sacramento.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Homemade Apple";
+  src: url("/fonts/signature-homemade-apple.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 @font-face {
   font-family: "Noto Sans";
   src: url("/fonts/noto-sans.ttf") format("truetype-variations");

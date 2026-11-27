@@ -483,6 +483,9 @@ model Envelope {
   shareLinks    DocumentShareLink[]
   auditLogs     DocumentAuditLog[]
 
+  emailDeliveries EmailDelivery[]
+  pageViews       RecipientPageView[]
+
   // Envelope settings
   authOptions Json? /// [DocumentAuthOptions] @zod.custom.use(ZDocumentAuthOptionsSchema)
   formValues  Json? /// [DocumentFormValues] @zod.custom.use(ZDocumentFormValuesSchema)
@@ -535,6 +538,61 @@ model EnvelopeItem {
   contents EnvelopeContent[]
 
   @@unique([documentDataId])
+  @@index([envelopeId])
+}
+
+/// One row per email handed to the mail provider, so provider webhooks (open, click,
+/// delivered, bounced) can be attributed back to an envelope and recipient.
+model EmailDelivery {
+  id                String    @id @default(cuid())
+  providerMessageId String    @unique
+  envelopeId        String
+  recipientId       Int
+  emailType         String
+  createdAt         DateTime  @default(now())
+  deliveredAt       DateTime?
+  bouncedAt         DateTime?
+  firstOpenedAt     DateTime?
+  firstClickedAt    DateTime?
+  openCount         Int       @default(0)
+  clickCount        Int       @default(0)
+
+  envelope  Envelope  @relation(fields: [envelopeId], references: [id], onDelete: Cascade)
+  recipient Recipient @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@index([envelopeId])
+  @@index([recipientId])
+}
+
+/// Emails captured instead of sent when the mail transport is set to "simulator". Never written in production.
+model SimulatedEmail {
+  id              String   @id @default(cuid())
+  messageId       String   @unique
+  toAddresses     String[]
+  fromAddress     String
+  subject         String
+  html            String
+  attachmentNames String[]
+  createdAt       DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+/// Time a recipient actually had a page of a document on screen, reported by the signing page.
+model RecipientPageView {
+  id             String   @id @default(cuid())
+  envelopeId     String
+  recipientId    Int
+  envelopeItemId String
+  page           Int
+  msVisible      Int      @default(0)
+  firstViewedAt  DateTime @default(now())
+  lastViewedAt   DateTime @default(now())
+
+  envelope  Envelope  @relation(fields: [envelopeId], references: [id], onDelete: Cascade)
+  recipient Recipient @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@unique([recipientId, envelopeItemId, page])
   @@index([envelopeId])
 }
 
@@ -667,6 +725,7 @@ model Recipient {
   signedAt             DateTime?
   lastReminderSentAt   DateTime?
   nextReminderAt       DateTime?
+  esignConsentAt       DateTime?
   reminderCount        Int           @default(0)
   authOptions          Json? /// [RecipientAuthOptions] @zod.custom.use(ZRecipientAuthOptionsSchema)
   signingOrder         Int? /// @zod.number.describe("The order in which the recipient should sign the document. Only works if the document is set to sequential signing.")
@@ -681,6 +740,9 @@ model Recipient {
 
   cscCredential CscCredential?
   cscSession    CscSession?
+
+  emailDeliveries EmailDelivery[]
+  pageViews       RecipientPageView[]
 
   @@index([token])
   @@index([email])

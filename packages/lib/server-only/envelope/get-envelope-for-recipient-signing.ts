@@ -121,6 +121,7 @@ export const ZEnvelopeForSigningResponse = z.object({
     rejectionReason: true,
   }).extend({
     directToken: z.string().nullish(),
+    esignConsentAt: z.date().nullish(),
     fields: ZFieldSchema.omit({
       documentId: true,
       templateId: true,

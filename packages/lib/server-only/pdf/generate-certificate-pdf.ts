@@ -12,6 +12,7 @@ import { extractDocumentAuthMethods } from '../../utils/document-auth';
 import { getTranslations } from '../../utils/i18n';
 import { getDocumentCertificateAuditLogs } from '../document/get-document-certificate-audit-logs';
 import { getOrganisationClaimByTeamId } from '../organisation/get-organisation-claims';
+import { lookupIpLocations } from '../tracking/lookup-ip-location';
 import { renderCertificate } from './render-certificate';
 
 export type GenerateCertificatePdfOptions = {
@@ -55,6 +56,10 @@ export const generateCertificatePdf = async (options: GenerateCertificatePdfOpti
     locale: documentLanguage,
     messages,
   });
+
+  const locations = await lookupIpLocations(
+    [...auditLogs.DOCUMENT_RECIPIENT_COMPLETED, ...auditLogs.DOCUMENT_RECIPIENT_REJECTED].map((log) => log.ipAddress),
+  );
 
   const payload = {
     recipients: recipients.map((recipient) => {
@@ -126,6 +131,9 @@ export const generateCertificatePdf = async (options: GenerateCertificatePdfOpti
         signatureField,
         rejectionReason: recipient.rejectionReason,
         authLevel,
+        location:
+          locations.get((documentRecipientRejected ?? documentRecipientCompleted)?.ipAddress ?? '')?.label ?? null,
+        consentedAt: recipient.esignConsentAt,
         logs: {
           emailed: emailSent ?? null,
           sent: documentSent ?? null,

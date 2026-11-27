@@ -27,6 +27,8 @@ import { DocumentPageViewDropdown } from '~/components/general/document/document
 import { DocumentPageViewInformation } from '~/components/general/document/document-page-view-information';
 import { DocumentPageViewRecentActivity } from '~/components/general/document/document-page-view-recent-activity';
 import { DocumentPageViewRecipients } from '~/components/general/document/document-page-view-recipients';
+import { DocumentPageViewSimulator } from '~/components/general/document/document-page-view-simulator';
+import { DocumentPageViewTracking } from '~/components/general/document/document-page-view-tracking';
 import { DocumentRecipientLinkCopyDialog } from '~/components/general/document/document-recipient-link-copy-dialog';
 import {
   DocumentStatus as DocumentStatusComponent,
@@ -255,6 +257,16 @@ export default function DocumentPage({ params }: Route.ComponentProps) {
 
             {/* Recipients section. */}
             <DocumentPageViewRecipients envelope={envelope} documentRootPath={documentRootPath} />
+
+            {envelope.status !== DocumentStatus.DRAFT && <DocumentPageViewSimulator envelopeId={envelope.id} />}
+
+            {/* Per-recipient delivery, viewing and signing progress. */}
+            {envelope.status !== DocumentStatus.DRAFT && (
+              <DocumentPageViewTracking
+                envelopeId={envelope.id}
+                isPending={envelope.status === DocumentStatus.PENDING}
+              />
+            )}
 
             {/* Recent activity section. */}
             <DocumentPageViewRecentActivity

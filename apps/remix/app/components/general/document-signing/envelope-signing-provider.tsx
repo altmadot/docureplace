@@ -43,6 +43,14 @@ export type EnvelopeSigningContextValue = {
   showPendingFieldTooltip: boolean;
   setShowPendingFieldTooltip: (_value: boolean) => void;
 
+  /**
+   * When the recipient agreed to sign electronically, or null if they have not yet.
+   */
+  esignConsentAt: Date | null;
+  setEsignConsentAt: (_value: Date) => void;
+  isAdoptDialogOpen: boolean;
+  setIsAdoptDialogOpen: (_value: boolean) => void;
+
   envelopeData: EnvelopeForSigningResponse;
   envelope: EnvelopeForSigningResponse['envelope'];
 
@@ -182,6 +190,11 @@ export const EnvelopeSigningProvider = ({
   const [email, setEmail] = useState(initialEmail || '');
 
   const [showPendingFieldTooltip, setShowPendingFieldTooltip] = useState(false);
+
+  const [esignConsentAt, setEsignConsentAt] = useState<Date | null>(
+    initialEnvelopeData.recipient.esignConsentAt ?? null,
+  );
+  const [isAdoptDialogOpen, setIsAdoptDialogOpen] = useState(false);
 
   const isDirectTemplate = envelope.type === EnvelopeType.TEMPLATE;
 
@@ -521,6 +534,11 @@ export const EnvelopeSigningProvider = ({
 
         showPendingFieldTooltip,
         setShowPendingFieldTooltip,
+
+        esignConsentAt,
+        setEsignConsentAt,
+        isAdoptDialogOpen,
+        setIsAdoptDialogOpen,
 
         recipient,
         recipientFields,

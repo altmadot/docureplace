@@ -51,9 +51,9 @@ import { handleNumberFieldClick } from '~/utils/field-signing/number-field';
 import { handleSignatureFieldClick } from '~/utils/field-signing/signature-field';
 import { handleTextFieldClick } from '~/utils/field-signing/text-field';
 import { scrollToSigningField } from '~/utils/scroll-to-signing-field';
-
 import { useRequiredDocumentSigningAuthContext } from '../document-signing/document-signing-auth-provider';
 import { useRequiredEnvelopeSigningContext } from '../document-signing/envelope-signing-provider';
+import { useEsignConsentGate } from '../document-signing/use-esign-consent-gate';
 import { useEnvelopeSigningFieldGroups } from './envelope-signing-field-group-provider';
 
 type GenericLocalField = TEnvelope['fields'][number] & {
@@ -107,16 +107,20 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
     navigateFieldGroup,
   } = useEnvelopeSigningFieldGroups();
 
+  const esignConsentGateState = useEsignConsentGate();
+
   // Note: We're using refs here due to the closure within the signField function.
   const fullName = useRef(fullNameState);
   const email = useRef(emailState);
   const signature = useRef(signatureState);
+  const esignConsentGate = useRef(esignConsentGateState);
 
   useEffect(() => {
     fullName.current = fullNameState;
     email.current = emailState;
     signature.current = signatureState;
-  }, [fullNameState, emailState, signatureState]);
+    esignConsentGate.current = esignConsentGateState;
+  }, [fullNameState, emailState, signatureState, esignConsentGateState]);
 
   const cachedRenderFields = useRef<Map<number, CachedRenderField>>(new Map());
 
@@ -317,6 +321,11 @@ export const EnvelopeSignerPageRenderer = ({ pageData }: { pageData: PageRenderD
       const isSigning = currentTarget.findOne(`.${FIELD_SPINNER_NAME}`) !== undefined;
 
       if (!foundField || isSigning || foundField.fieldMeta?.readOnly) {
+        return;
+      }
+
+      if (esignConsentGate.current.needsConsent) {
+        esignConsentGate.current.openAdoptDialog();
         return;
       }
 

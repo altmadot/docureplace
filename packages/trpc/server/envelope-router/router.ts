@@ -42,6 +42,10 @@ import { setEnvelopeFieldsRoute } from './set-envelope-fields';
 import { setEnvelopeRecipientsRoute } from './set-envelope-recipients';
 import { signEnvelopeFieldRoute } from './sign-envelope-field';
 import { signingStatusEnvelopeRoute } from './signing-status-envelope';
+import { getEnvelopeSimulatorRoute, getSimulatedEmailRoute, simulateEmailEventRoute } from './simulator/simulator';
+import { getEnvelopeTrackingRoute } from './tracking/get-envelope-tracking';
+import { recordEsignConsentRoute } from './tracking/record-esign-consent';
+import { recordPageViewsRoute } from './tracking/record-page-views';
 import { updateEnvelopeRoute } from './update-envelope';
 import { updateEnvelopeItemsRoute } from './update-envelope-items';
 import { uploadEnvelopeContentImageRoute } from './upload-envelope-content-image';
@@ -118,4 +122,14 @@ export const envelopeRouter = router({
   distribute: distributeEnvelopeRoute,
   redistribute: redistributeEnvelopeRoute,
   signingStatus: signingStatusEnvelopeRoute,
+  tracking: {
+    get: getEnvelopeTrackingRoute,
+    recordPageViews: recordPageViewsRoute,
+    recordEsignConsent: recordEsignConsentRoute,
+  },
+  simulator: {
+    get: getEnvelopeSimulatorRoute,
+    getEmail: getSimulatedEmailRoute,
+    fireEmailEvent: simulateEmailEventRoute,
+  },
 });

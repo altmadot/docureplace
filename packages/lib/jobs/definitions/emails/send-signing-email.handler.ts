@@ -20,6 +20,7 @@ import { buildEnvelopeEmailHeaders } from '../../../server-only/email/build-enve
 import { getEmailContext } from '../../../server-only/email/get-email-context';
 import { assertOrganisationRatesAndLimits } from '../../../server-only/rate-limit/assert-organisation-rates-and-limits';
 import { updateRecipientNextReminder } from '../../../server-only/recipient/update-recipient-next-reminder';
+import { recordEmailDelivery } from '../../../server-only/tracking/record-email-delivery';
 import { DOCUMENT_AUDIT_LOG_TYPE } from '../../../types/document-audit-logs';
 import { extractDerivedDocumentEmailSettings } from '../../../types/document-email';
 import { createDocumentAuditLogData } from '../../../utils/document-audit-logs';
@@ -282,7 +283,7 @@ export const run = async ({ payload, io }: { payload: TSendSigningEmailJobDefini
         }),
       ]);
 
-      await emailTransport.sendMail({
+      const sendResult = await emailTransport.sendMail({
         to: {
           name: recipient.name,
           address: recipient.email,
@@ -297,6 +298,13 @@ export const run = async ({ payload, io }: { payload: TSendSigningEmailJobDefini
           envelopeId: envelope.id,
           teamId: envelope.teamId,
         }),
+      });
+
+      await recordEmailDelivery({
+        sendResult,
+        envelopeId: envelope.id,
+        recipientId: recipient.id,
+        emailType: recipientEmailType,
       });
     });
   }

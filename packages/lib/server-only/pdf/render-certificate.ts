@@ -37,6 +37,14 @@ export type CertificateRecipient = {
     signature?: Pick<Signature, 'signatureImageAsBase64' | 'typedSignature'> | null;
   };
   authLevel: string;
+  /**
+   * Approximate city-level location of the IP address the recipient signed or rejected from.
+   */
+  location?: string | null;
+  /**
+   * When the recipient agreed to use electronic records and signatures.
+   */
+  consentedAt?: Date | null;
   logs: {
     emailed: BaseAuditLog | null;
     sent: BaseAuditLog | null;
@@ -397,6 +405,16 @@ const renderColumnTwo = (options: RenderColumnOptions) => {
   });
   column.add(ipLabelAndText);
 
+  if (recipient.location) {
+    const locationLabelAndText = renderLabelAndText({
+      label: i18n._(msg`Approx. location`),
+      text: recipient.location,
+      width,
+      y: column.getClientRect().height + 6,
+    });
+    column.add(locationLabelAndText);
+  }
+
   const deviceLabelAndText = renderLabelAndText({
     label: i18n._(msg`Device`),
     text: getDevice(relevantLog?.userAgent),
@@ -442,6 +460,15 @@ const renderColumnThree = (options: RenderColumnOptions) => {
         : i18n._(msg`Unknown`),
     },
   ];
+
+  if (recipient.consentedAt) {
+    itemsToRender.push({
+      label: i18n._(msg`E-sign consent`),
+      value: DateTime.fromJSDate(recipient.consentedAt)
+        .setLocale(APP_I18N_OPTIONS.defaultLocale)
+        .toFormat('yyyy-MM-dd hh:mm:ss a (ZZZZ)'),
+    });
+  }
 
   if (recipient.logs.rejected) {
     itemsToRender.push({

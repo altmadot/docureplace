@@ -6,6 +6,7 @@ import { EnvelopeType, ReadStatus, SendStatus, WebhookTriggerEvents } from '@pri
 
 import type { TDocumentAccessAuthTypes } from '../../types/document-auth';
 import { mapEnvelopeToWebhookDocumentPayload, ZWebhookDocumentSchema } from '../../types/webhook-payload';
+import { classifyAutomatedTraffic } from '../../universal/tracking/classify-automated-traffic';
 import { triggerWebhook } from '../webhooks/trigger/trigger-webhook';
 
 export type ViewedDocumentOptions = {
@@ -25,6 +26,18 @@ export const viewedDocument = async ({ token, recipientAccessAuth, requestMetada
   });
 
   if (!recipient) {
+    return;
+  }
+
+  // Mail gateways fetch the signing link to scan it before the recipient ever sees the email.
+  // Counting that as "opened" would tell the sender the document was looked at when it was not.
+  const { likelyAutomated } = classifyAutomatedTraffic({
+    kind: 'page-open',
+    userAgent: requestMetadata?.userAgent,
+    ipAddress: requestMetadata?.ipAddress,
+  });
+
+  if (likelyAutomated) {
     return;
   }
 

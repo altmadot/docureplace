@@ -13,6 +13,10 @@ import { ZRecipientAccessAuthTypesSchema, ZRecipientActionAuthTypesSchema } from
 export const ZDocumentAuditLogTypeSchema = z.enum([
   // Document actions.
   'EMAIL_SENT',
+  'EMAIL_DELIVERED', // The mail provider confirmed the recipient's server accepted the email.
+  'EMAIL_OPENED', // The tracking pixel in the email was loaded. A hint, not proof: mail clients and scanners preload it.
+  'EMAIL_LINK_CLICKED', // A link in the email was followed. Scanners can do this too, see `likelyAutomated`.
+  'EMAIL_BOUNCED', // The mail provider reported the email could not be delivered.
 
   // Document modification events.
   'CONTENT_CREATED',
@@ -45,6 +49,7 @@ export const ZDocumentAuditLogTypeSchema = z.enum([
   'DOCUMENT_META_UPDATED', // When the document meta data is updated.
   'DOCUMENT_OPENED', // When the document is opened by a recipient.
   'DOCUMENT_VIEWED', // When the document is viewed by a recipient.
+  'DOCUMENT_RECIPIENT_ESIGN_CONSENT', // When a recipient agrees to use electronic records and signatures and adopts a signature.
   'DOCUMENT_RECIPIENT_REJECTED', // When a recipient rejects the document.
   'DOCUMENT_RECIPIENT_COMPLETED', // When a recipient completes all their required tasks for the document.
   'DOCUMENT_RECIPIENT_EXPIRED', // When a recipient's signing window expires.
@@ -290,6 +295,63 @@ export const ZDocumentAuditLogEventEmailSentSchema = z.object({
   data: ZBaseRecipientDataSchema.extend({
     emailType: ZDocumentAuditLogEmailTypeSchema,
     isResending: z.boolean(),
+  }),
+});
+
+const ZEmailTrackingDataSchema = ZBaseRecipientDataSchema.extend({
+  emailType: z.string(),
+  providerMessageId: z.string(),
+  // Set for events that arrived by provider webhook, so a retried webhook is not recorded twice.
+  webhookEventId: z.string().optional(),
+  likelyAutomated: z.boolean(),
+  automatedReason: z.string().optional(),
+});
+
+/**
+ * Event: Email delivered.
+ */
+export const ZDocumentAuditLogEventEmailDeliveredSchema = z.object({
+  type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.EMAIL_DELIVERED),
+  data: ZEmailTrackingDataSchema,
+});
+
+/**
+ * Event: Email opened.
+ */
+export const ZDocumentAuditLogEventEmailOpenedSchema = z.object({
+  type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.EMAIL_OPENED),
+  data: ZEmailTrackingDataSchema,
+});
+
+/**
+ * Event: Email link clicked.
+ */
+export const ZDocumentAuditLogEventEmailLinkClickedSchema = z.object({
+  type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.EMAIL_LINK_CLICKED),
+  data: ZEmailTrackingDataSchema.extend({
+    link: z.string().optional(),
+  }),
+});
+
+/**
+ * Event: Email bounced.
+ */
+export const ZDocumentAuditLogEventEmailBouncedSchema = z.object({
+  type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.EMAIL_BOUNCED),
+  data: ZEmailTrackingDataSchema.extend({
+    bounceReason: z.string().optional(),
+  }),
+});
+
+/**
+ * Event: Recipient consented to electronic records and signatures.
+ */
+export const ZDocumentAuditLogEventDocumentRecipientEsignConsentSchema = z.object({
+  type: z.literal(DOCUMENT_AUDIT_LOG_TYPE.DOCUMENT_RECIPIENT_ESIGN_CONSENT),
+  data: ZBaseRecipientDataSchema.extend({
+    // The exact wording the recipient agreed to, so the record stands even if the text changes later.
+    consentText: z.string(),
+    signatureMethod: z.enum(['STYLE', 'DRAW', 'UPLOAD']).optional(),
   }),
 });
 
@@ -902,6 +964,11 @@ export const ZDocumentAuditLogSchema = ZDocumentAuditLogBaseSchema.and(
     ZDocumentAuditLogEventEnvelopeItemUpdatedSchema,
     ZDocumentAuditLogEventEnvelopeItemPdfReplacedSchema,
     ZDocumentAuditLogEventEmailSentSchema,
+    ZDocumentAuditLogEventEmailDeliveredSchema,
+    ZDocumentAuditLogEventEmailOpenedSchema,
+    ZDocumentAuditLogEventEmailLinkClickedSchema,
+    ZDocumentAuditLogEventEmailBouncedSchema,
+    ZDocumentAuditLogEventDocumentRecipientEsignConsentSchema,
     ZDocumentAuditLogEventDocumentCompletedSchema,
     ZDocumentAuditLogEventDocumentCreatedSchema,
     ZDocumentAuditLogEventDocumentDeletedSchema,
